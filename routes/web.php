@@ -86,6 +86,7 @@ Route::post('/telescope-api/toggle-recording', 'RecordingController@toggle');
 
 // AI Assistant...
 Route::get('/telescope-api/ai/config', 'AiController@config');
+Route::post('/telescope-api/ai/curl-token', 'AiController@curlToken');
 Route::post('/telescope-api/ai/ask', 'AiController@ask');
 
 // Clear Entries...

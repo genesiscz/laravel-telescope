@@ -8,6 +8,7 @@ const entry = { id: 'entry-id', tags: ['Auth:1', 'slow'], content: { uri: '/' } 
 
 let config;
 let stream;
+let token;
 
 /**
  * An event stream whose chunks the test sends one by one.
@@ -33,13 +34,18 @@ function mountPrompt() {
 
 async function ask(wrapper, question) {
     await wrapper.find('textarea').setValue(question);
-    await wrapper.find('button').trigger('click');
+    await askButton(wrapper).trigger('click');
     await flushPromises();
+}
+
+function askButton(wrapper) {
+    return wrapper.findAll('button').at(-1);
 }
 
 beforeEach(() => {
     config = { configured: true, provider: 'openai', model: 'gpt-4o' };
     stream = eventStream();
+    token = { ok: true, json: async () => ({ bearer_token: 'fake-token' }) };
 
     vi.stubGlobal('Telescope', { basePath: '/telescope' });
     vi.stubGlobal(
@@ -47,6 +53,7 @@ beforeEach(() => {
         vi.fn(async (url) => {
             if (url.endsWith('/ai/config')) return { ok: true, json: async () => config };
             if (url.endsWith('/ai/ask')) return { ok: true, body: stream.body };
+            if (url.endsWith('/ai/curl-token')) return token;
 
             return { ok: true, json: async () => ({ entry, batch: [] }) };
         })
@@ -63,7 +70,7 @@ describe('ai agent prompt', () => {
         await ask(wrapper, 'Why is this slow?');
 
         expect(wrapper.text()).toContain('Why is this slow?');
-        expect(wrapper.find('button').text()).toBe('Thinking...');
+        expect(askButton(wrapper).text()).toBe('Thinking...');
 
         stream.send(JSON.stringify({ content: 'Add an ' }));
         stream.send(JSON.stringify({ content: 'index.' }));
@@ -71,7 +78,7 @@ describe('ai agent prompt', () => {
         stream.close();
         await vi.waitFor(() => expect(wrapper.text()).toContain('Add an index.'));
 
-        expect(wrapper.find('button').text()).toBe('Ask AI');
+        expect(askButton(wrapper).text()).toBe('Ask AI');
         expect(wrapper.text()).not.toContain('Thinking...');
     });
 
@@ -94,8 +101,6 @@ describe('ai agent prompt', () => {
     });
 
     it('shows a curl command per tag', async () => {
-        config.bearer_token = 'fake-token';
-
         const wrapper = mountPrompt();
         await flushPromises();
 
@@ -110,8 +115,37 @@ describe('ai agent prompt', () => {
         const commands = wrapper.findAll('pre').map((pre) => pre.text());
 
         expect(commands[0]).toContain("/telescope/telescope-api/requests/entry-id'");
-        expect(commands[0]).toContain('Authorization: Bearer fake-token');
         expect(commands[1]).toContain('/telescope-api/requests?tag=Auth%3A1&');
+    });
+
+    it('creates a token only after a click and puts it into every curl command', async () => {
+        const wrapper = mountPrompt();
+        await flushPromises();
+
+        const commands = () => wrapper.findAll('pre').slice(0, 3).map((pre) => pre.text());
+
+        expect(fetch.mock.calls.map(([url]) => url)).toEqual(['/telescope/telescope-api/ai/config']);
+        expect(commands().every((command) => command.includes('Authorization: Bearer <token>'))).toBe(true);
+
+        await wrapper.find('button').trigger('click');
+        await flushPromises();
+
+        expect(fetch.mock.calls[1][0]).toBe('/telescope/telescope-api/ai/curl-token');
+        expect(fetch.mock.calls[1][1].method).toBe('POST');
+        expect(commands().every((command) => command.includes('Authorization: Bearer fake-token'))).toBe(true);
+        expect(wrapper.text()).not.toContain('Create token');
+    });
+
+    it('shows why a token was not created', async () => {
+        token = { ok: false, json: async () => ({ error: 'A token needs a signed-in user.' }) };
+
+        const wrapper = mountPrompt();
+        await flushPromises();
+        await wrapper.find('button').trigger('click');
+        await flushPromises();
+
+        expect(wrapper.text()).toContain('A token needs a signed-in user.');
+        expect(wrapper.find('button').text()).toBe('Create token');
     });
 
     it('uses the configured model and follows a provider change', async () => {

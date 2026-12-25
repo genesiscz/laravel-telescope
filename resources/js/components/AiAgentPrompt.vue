@@ -11,9 +11,9 @@ export default {
             conversations: [], // Array of {question, response}
             selectedProvider: 'openai',
             selectedModel: 'gpt-5-mini',
-            sessionCookies: '', // Cookies from backend (includes HttpOnly session cookie)
-            rawXsrfToken: '', // Raw encrypted XSRF token for curl commands
-            bearerToken: '', // Short-lived Bearer token for curl commands
+            bearerToken: '', // Short-lived Bearer token, created only when the user asks for it
+            tokenLoading: false,
+            tokenError: '',
             providers: {
                 'openai': ['gpt-5-mini', 'gpt-5-chat-latest', 'gpt-4o-mini', 'gpt-4o'],
                 'anthropic': ['claude-3-5-sonnet-20241022', 'claude-3-opus-20240229', 'claude-3-haiku-20240307'],
@@ -34,16 +34,18 @@ export default {
             return token ? token.content : '';
         },
 
+        shownToken() {
+            return this.bearerToken || '<token>';
+        },
+
+        isCurlTab() {
+            return this.currentTab === 'curl' || this.currentTab.startsWith('tag-');
+        },
+
         curlCommand() {
-            if (this.bearerToken) {
-                return `curl '${this.baseUrl}/telescope-api/${this.resource}/${this.entry.id}' \\
-  -H 'Accept: application/json' \\
-  -H 'Authorization: Bearer ${this.bearerToken}'`;
-            }
             return `curl '${this.baseUrl}/telescope-api/${this.resource}/${this.entry.id}' \\
   -H 'Accept: application/json' \\
-  -H 'X-XSRF-TOKEN: ${this.rawXsrfToken}' \\
-  -b '${this.sessionCookies}'`;
+  -H 'Authorization: Bearer ${this.shownToken}'`;
         },
 
         tagTabs() {
@@ -102,17 +104,36 @@ export default {
     methods: {
         buildTagQuery(tag) {
             const encodedTag = encodeURIComponent(tag);
-            if (this.bearerToken) {
-                return `curl '${this.baseUrl}/telescope-api/${this.resource}?tag=${encodedTag}&before=&take=50&family_hash=' \\
-  -X 'POST' \\
-  -H 'Accept: application/json' \\
-  -H 'Authorization: Bearer ${this.bearerToken}'`;
-            }
             return `curl '${this.baseUrl}/telescope-api/${this.resource}?tag=${encodedTag}&before=&take=50&family_hash=' \\
   -X 'POST' \\
   -H 'Accept: application/json' \\
-  -H 'X-XSRF-TOKEN: ${this.rawXsrfToken}' \\
-  -b '${this.sessionCookies}'`;
+  -H 'Authorization: Bearer ${this.shownToken}'`;
+        },
+
+        async createToken() {
+            this.tokenLoading = true;
+            this.tokenError = '';
+
+            try {
+                const response = await fetch(Telescope.basePath + '/telescope-api/ai/curl-token', {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': this.csrfToken,
+                    },
+                });
+                const data = await response.json();
+
+                if (response.ok) {
+                    this.bearerToken = data.bearer_token;
+                } else {
+                    this.tokenError = data.error || data.message || 'The server did not create a token.';
+                }
+            } catch (e) {
+                this.tokenError = 'The server did not create a token.';
+            } finally {
+                this.tokenLoading = false;
+            }
         },
 
         async checkAiConfiguration() {
@@ -132,15 +153,6 @@ export default {
                     }
                     if (data.model) {
                         this.selectedModel = data.model;
-                    }
-                    if (data.cookies) {
-                        this.sessionCookies = data.cookies;
-                    }
-                    if (data.xsrf_token) {
-                        this.rawXsrfToken = data.xsrf_token;
-                    }
-                    if (data.bearer_token) {
-                        this.bearerToken = data.bearer_token;
                     }
                 }
             } catch (e) {
@@ -278,6 +290,15 @@ export default {
                 >{{ tab.label }}</a>
             </li>
         </ul>
+
+        <!-- Token for the CURL commands -->
+        <div v-if="isCurlTab && !bearerToken" class="px-4 pt-4" style="background: #1a1a2e;">
+            <button class="btn btn-primary btn-sm" @click="createToken" :disabled="tokenLoading">
+                {{ tokenLoading ? 'Creating...' : 'Create token' }}
+            </button>
+            <small class="ml-2" style="color: #aaa;">Valid for up to one hour, with full access to your account.</small>
+            <div v-if="tokenError" class="mt-2" style="color: #fbbf24;">{{ tokenError }}</div>
+        </div>
 
         <!-- CURL Command Tab -->
         <div v-show="currentTab === 'curl'" class="code-bg p-4 mb-0" style="background: #1a1a2e;">

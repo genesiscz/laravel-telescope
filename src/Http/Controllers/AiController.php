@@ -13,58 +13,57 @@ class AiController extends Controller
     /**
      * Get AI configuration status.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\JsonResponse
      */
-    public function config(Request $request)
+    public function config()
     {
         $enabled = config('telescope.ai.enabled', false);
         $provider = config('telescope.ai.provider', 'openai');
         $model = config('telescope.ai.model', 'gpt-5-mini');
         $apiKey = config("telescope.ai.keys.{$provider}");
 
-        // Use raw Cookie header (encrypted values) so curl commands actually work.
-        // $request->cookies->all() returns decrypted values which can't be reused.
-        $cookieString = $request->header('Cookie', '');
-
-        // Extract raw (encrypted) XSRF-TOKEN for X-XSRF-TOKEN header in curl.
-        $rawXsrfToken = '';
-        if (preg_match('/XSRF-TOKEN=([^;]+)/', $cookieString, $matches)) {
-            $rawXsrfToken = urldecode($matches[1]);
-        }
-
-        // Reuse or generate a short-lived Bearer token for curl (bypasses CSRF entirely).
-        // Cached in session to avoid creating a new Sanctum token on every Telescope page load.
-        $bearerToken = '';
-        $user = $request->user() ?? $request->user('web') ?? auth('web')->user();
-        if ($user) {
-            $cached = $request->session()->get('telescope_curl_token');
-
-            if ($cached && $cached['expires_at'] > now()->timestamp) {
-                $bearerToken = $cached['token'];
-            } else {
-                $token = $user->createToken(
-                    'telescope-curl',
-                    ['*'],
-                    now()->addHour()
-                );
-                $bearerToken = $token->plainTextToken;
-
-                $request->session()->put('telescope_curl_token', [
-                    'token' => $bearerToken,
-                    'expires_at' => now()->addHour()->timestamp,
-                ]);
-            }
-        }
-
         return response()->json([
             'configured' => $enabled && ! empty($apiKey),
             'provider' => $provider,
             'model' => $model,
-            'cookies' => $cookieString,
-            'xsrf_token' => $rawXsrfToken,
-            'bearer_token' => $bearerToken,
         ]);
+    }
+
+    /**
+     * Get a short-lived Bearer token for the curl commands.
+     *
+     * The dashboard calls this only when the user asks for a token, so opening
+     * an entry never creates a credential or sends one to the page.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function curlToken(Request $request)
+    {
+        $user = $request->user() ?? $request->user('web') ?? auth('web')->user();
+
+        if (! $user || ! method_exists($user, 'createToken')) {
+            return response()->json([
+                'error' => 'A token needs a signed-in user whose model uses the Laravel Sanctum HasApiTokens trait.',
+            ], 422);
+        }
+
+        // Reuse the token of this session, so repeated clicks do not fill the tokens table.
+        $cached = $request->session()->get('telescope_curl_token');
+
+        if (! $cached || $cached['expires_at'] <= now()->timestamp) {
+            $expiresAt = now()->addHour();
+
+            $cached = [
+                'token' => $user->createToken('telescope-curl', ['*'], $expiresAt)->plainTextToken,
+                'expires_at' => $expiresAt->timestamp,
+            ];
+
+            $request->session()->put('telescope_curl_token', $cached);
+        }
+
+        return response()->json(['bearer_token' => $cached['token']])
+            ->header('Cache-Control', 'no-store, private');
     }
 
     /**
