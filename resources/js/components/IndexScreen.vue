@@ -189,7 +189,8 @@ export default {
         updateTimeAgo(){
             this.updateTimeAgoTimeout = setTimeout(() => {
                 _.each($('[data-timeago]'), time => {
-                    $(time).html(this.timeAgo($(time).data('timeago')));
+                    // Update only the text node, because the cell can also hold the full date...
+                    time.firstChild.nodeValue = this.timeAgo($(time).data('timeago'));
                 });
 
                 this.updateTimeAgo();
