@@ -11,3 +11,6 @@
 composer.phar
 composer.lock
 Thumbs.db
+/.cursorindexingignore
+/.specstory
+/bun.lock
