@@ -4,6 +4,7 @@ namespace Laravel\Telescope;
 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Sentinel\Http\Middleware\SentinelMiddleware;
 use Laravel\Telescope\Actions\UninstallAction;
 use Laravel\Telescope\Contracts\ClearableRepository;
 use Laravel\Telescope\Contracts\EntriesRepository;
@@ -27,7 +28,10 @@ class TelescopeServiceProvider extends ServiceProvider
             return;
         }
 
-        Route::middlewareGroup('telescope', config('telescope.middleware', []));
+        Route::middlewareGroup('telescope', [
+            SentinelMiddleware::class.':telescope',
+            ...config('telescope.middleware', ['web']),
+        ]);
 
         $this->registerRoutes();
         $this->registerResources();
@@ -71,11 +75,7 @@ class TelescopeServiceProvider extends ServiceProvider
     protected function registerPublishing()
     {
         if ($this->app->runningInConsole()) {
-            $publishesMigrationsMethod = method_exists($this, 'publishesMigrations')
-                ? 'publishesMigrations'
-                : 'publishes';
-
-            $this->{$publishesMigrationsMethod}([
+            $this->publishesMigrations([
                 __DIR__.'/../database/migrations' => database_path('migrations'),
             ], 'telescope-migrations');
 
@@ -100,10 +100,12 @@ class TelescopeServiceProvider extends ServiceProvider
             $this->commands([
                 Console\ClearCommand::class,
                 Console\InstallCommand::class,
+                Console\ListCommand::class,
                 Console\PauseCommand::class,
                 Console\PruneCommand::class,
                 Console\PublishCommand::class,
                 Console\ResumeCommand::class,
+                Console\ShowCommand::class,
             ]);
         }
     }
@@ -157,11 +159,11 @@ class TelescopeServiceProvider extends ServiceProvider
 
         $this->app->when(DatabaseEntriesRepository::class)
             ->needs('$connection')
-            ->give(config('telescope.storage.database.connection'));
+            ->give(fn () => config('telescope.storage.database.connection'));
 
         $this->app->when(DatabaseEntriesRepository::class)
             ->needs('$chunkSize')
-            ->give(config('telescope.storage.database.chunk'));
+            ->give(fn () => config('telescope.storage.database.chunk'));
     }
 
     /**

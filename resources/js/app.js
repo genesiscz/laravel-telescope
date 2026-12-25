@@ -1,8 +1,8 @@
-import Vue from 'vue';
+import { createApp } from 'vue';
 import Base from './base';
 import axios from 'axios';
 import Routes from './routes';
-import VueRouter from 'vue-router';
+import { createRouter, createWebHistory } from 'vue-router';
 import VueJsonPretty from 'vue-json-pretty';
 import 'vue-json-pretty/lib/styles.css';
 import moment from 'moment-timezone';
@@ -16,13 +16,13 @@ import aiAgentPrompt from './components/AiAgentPrompt.vue';
 
 import 'bootstrap';
 
+const LOCALSTORAGE_AUTOLOAD_KEY = 'telescopeAutoLoadsNewEntries';
+
 let token = document.head.querySelector('meta[name="csrf-token"]');
 
 if (token) {
     axios.defaults.headers.common['X-CSRF-TOKEN'] = token.content;
 }
-
-Vue.use(VueRouter);
 
 window.Popper = popper;
 
@@ -37,27 +37,12 @@ if (window.Telescope.path === '' || window.Telescope.path === '/') {
     window.Telescope.basePath = '';
 }
 
-const router = new VueRouter({
+const router = createRouter({
     routes: Routes,
-    mode: 'history',
-    base: routerBasePath,
+    history: createWebHistory(routerBasePath),
 });
 
-Vue.component('vue-json-pretty', VueJsonPretty);
-Vue.component('related-entries', relatedEntries);
-Vue.component('index-screen', indexScreen);
-Vue.component('preview-screen', previewScreen);
-Vue.component('alert', alert);
-Vue.component('copy-clipboard', copyClipboard);
-Vue.component('ai-agent-prompt', aiAgentPrompt);
-
-Vue.mixin(Base);
-
-new Vue({
-    el: '#telescope',
-
-    router,
-
+const app = createApp({
     data() {
         return {
             alert: {
@@ -68,7 +53,7 @@ new Vue({
                 confirmationCancel: null,
             },
 
-            autoLoadsNewEntries: localStorage.autoLoadsNewEntries === '1',
+            autoLoadsNewEntries: localStorage[LOCALSTORAGE_AUTOLOAD_KEY] === '1',
 
             recording: Telescope.recording,
         };
@@ -78,19 +63,14 @@ new Vue({
         window.addEventListener('keydown', this.keydownListener);
     },
 
-    destroyed() {
+    unmounted() {
         window.removeEventListener('keydown', this.keydownListener);
     },
 
     methods: {
         autoLoadNewEntries() {
-            if (!this.autoLoadsNewEntries) {
-                this.autoLoadsNewEntries = true;
-                localStorage.autoLoadsNewEntries = 1;
-            } else {
-                this.autoLoadsNewEntries = false;
-                localStorage.autoLoadsNewEntries = 0;
-            }
+            this.autoLoadsNewEntries = !this.autoLoadsNewEntries;
+            localStorage[LOCALSTORAGE_AUTOLOAD_KEY] = Number(this.autoLoadsNewEntries);
         },
 
         toggleRecording() {
@@ -115,3 +95,17 @@ new Vue({
         },
     },
 });
+
+app.use(router);
+
+app.component('vue-json-pretty', VueJsonPretty);
+app.component('related-entries', relatedEntries);
+app.component('index-screen', indexScreen);
+app.component('preview-screen', previewScreen);
+app.component('alert', alert);
+app.component('copy-clipboard', copyClipboard);
+app.component('ai-agent-prompt', aiAgentPrompt);
+
+app.mixin(Base);
+
+app.mount('#telescope');

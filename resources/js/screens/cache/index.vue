@@ -10,14 +10,16 @@ export default {
 
 <template>
     <index-screen title="Cache" resource="cache">
-        <tr slot="table-header">
-            <th scope="col">Key</th>
-            <th scope="col">Action</th>
-            <th scope="col">Happened</th>
-            <th scope="col"></th>
-        </tr>
+        <template #table-header>
+            <tr>
+                <th scope="col">Key</th>
+                <th scope="col">Action</th>
+                <th scope="col">Happened</th>
+                <th scope="col"></th>
+            </tr>
+        </template>
 
-        <template slot="row" slot-scope="slotProps">
+        <template #row="slotProps">
             <td style="font-size: 0.85em; word-break: break-all;">{{ slotProps.entry.content.key }}</td>
 
             <td class="table-fit">
