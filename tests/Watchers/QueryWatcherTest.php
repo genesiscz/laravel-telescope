@@ -40,6 +40,19 @@ class QueryWatcherTest extends FeatureTestCase
 
     public function test_query_watcher_can_tag_slow_queries()
     {
+        // Fixed durations around the configured threshold, because a real query can be faster than it...
+        foreach (['select 1' => 0.19, 'select 2' => 0.2] as $sql => $time) {
+            $this->app->get('events')->dispatch(new QueryExecuted($sql, [], $time, $this->app->get('db')->connection()));
+        }
+
+        $slow = $this->loadTelescopeEntries()->pluck('content.slow', 'content.sql');
+
+        $this->assertFalse($slow['select 1']);
+        $this->assertTrue($slow['select 2']);
+    }
+
+    public function test_query_watcher_registers_long_queries()
+    {
         $records = Collection::times(300, function () {
             return [
                 'tag' => Str::random(),
@@ -53,7 +66,6 @@ class QueryWatcherTest extends FeatureTestCase
         $this->assertSame(EntryType::QUERY, $entry->type);
         $this->assertGreaterThan(300 * 16, strlen($entry->content['sql']));
         $this->assertSame('testbench', $entry->content['connection']);
-        $this->assertTrue($entry->content['slow']);
     }
 
     public function test_query_watcher_can_prepare_bindings()

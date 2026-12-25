@@ -26,7 +26,6 @@ npm test
 ```
 
 - `RedisWatcherTest` needs a Redis server on `127.0.0.1:6379` when the phpredis extension is loaded.
-- `test_query_watcher_can_tag_slow_queries` expects a query of 0.2 ms or more. It can fail on a fast machine.
 
 ### Static Analysis
 
