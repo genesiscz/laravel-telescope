@@ -1,6 +1,125 @@
 # Release Notes
 
-## [Unreleased](https://github.com/laravel/telescope/compare/v5.16.0...5.x)
+## [Unreleased](https://github.com/laravel/telescope/compare/v5.28.0...5.x)
+
+## [v5.28.0](https://github.com/laravel/telescope/compare/v5.27.0...v5.28.0) - 2026-11-02
+
+### What's Changed
+
+* Bump undici from 8.11.2 to 8.12.3 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/laravel/telescope/pull/1784
+* Bump vite from 5.4.21 to 8.3.5 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/laravel/telescope/pull/1787
+* Bump follow-redirects from 1.16.1 to 1.16.2 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/laravel/telescope/pull/1786
+* Upgrade the dashboard to Vue 3, Vue Router 4 and Vite 8 by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/telescope/pull/1783
+* Fix Guzzle, minimatch and glob security advisories by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/telescope/pull/1788
+
+**Full Changelog**: https://github.com/laravel/telescope/compare/v5.27.0...v5.28.0
+
+## [v5.27.0](https://github.com/laravel/telescope/compare/v5.26.0...v5.27.0) - 2026-10-31
+
+### What's Changed
+
+* Format non-SQL driver queries as JSON in the query preview by [@GromNaN](https://github.com/GromNaN) in https://github.com/laravel/telescope/pull/1770
+* Bump source-map-js from 1.2.1 to 1.2.2 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/laravel/telescope/pull/1772
+* Remove security policy in favor of the org-wide default by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/telescope/pull/1774
+* Bump axios from 1.18.0 to 1.20.0 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/laravel/telescope/pull/1771
+* Bump moment from 2.30.1 to 2.31.0 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/laravel/telescope/pull/1775
+* Bump shivammathur/setup-php from 2.37.2 to 2.40.0 in the github-actions group by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/laravel/telescope/pull/1777
+* Bump follow-redirects from 1.16.0 to 1.16.1 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/laravel/telescope/pull/1778
+* Fix failing CI tests by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/telescope/pull/1782
+* Sandbox the mail preview by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/telescope/pull/1781
+
+### New Contributors
+
+* [@GromNaN](https://github.com/GromNaN) made their first contribution in https://github.com/laravel/telescope/pull/1770
+
+**Full Changelog**: https://github.com/laravel/telescope/compare/v5.26.0...v5.27.0
+
+## [v5.26.0](https://github.com/laravel/telescope/compare/v5.25.0...v5.26.0) - 2026-09-22
+
+* Add 'set-cookie' to hidden request headers by [@samuelwei](https://github.com/samuelwei) in https://github.com/laravel/telescope/pull/1769
+
+## [v5.25.0](https://github.com/laravel/telescope/compare/v5.24.0...v5.25.0) - 2026-09-09
+
+* Add full UUID option to telescope:list command by [@ylynfatt](https://github.com/ylynfatt) in https://github.com/laravel/telescope/pull/1766
+
+## [v5.24.0](https://github.com/laravel/telescope/compare/v5.23.0...v5.24.0) - 2026-09-08
+
+* Add telescope cli commands by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/telescope/pull/1763
+* Cancel in-flight requests when navigating between screens by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/telescope/pull/1764
+
+## [v5.23.0](https://github.com/laravel/telescope/compare/v5.22.1...v5.23.0) - 2026-08-27
+
+* Escape CSP nonce attribute value by [@iliaal](https://github.com/iliaal) in https://github.com/laravel/telescope/pull/1756
+* Test improvements by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/telescope/pull/1759
+* Supports Guzzle 8 by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/telescope/pull/1760
+* Supports PHPStan 2 by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/telescope/pull/1761
+* Fix Telescope::css() return type docblock by [@Maggomann](https://github.com/Maggomann) in https://github.com/laravel/telescope/pull/1762
+
+## [v5.22.1](https://github.com/laravel/telescope/compare/v5.22.0...v5.22.1) - 2026-08-05
+
+* Fix BatchWatcher::recordBatch docblock copied from JobWatcher by [@darkdi](https://github.com/darkdi) in https://github.com/laravel/telescope/pull/1753
+
+## [v5.22.0](https://github.com/laravel/telescope/compare/v5.21.0...v5.22.0) - 2026-07-29
+
+* Bump actions/checkout from 7.0.0 to 7.0.1 in the github-actions group by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/laravel/telescope/pull/1747
+* Bump immutable from 5.1.5 to 5.1.9 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/laravel/telescope/pull/1748
+* Bump postcss from 8.5.4 to 8.5.23 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/laravel/telescope/pull/1749
+* [5.x] Add CSP nonce support by [@roger-hermasch](https://github.com/roger-hermasch) in https://github.com/laravel/telescope/pull/1752
+
+## [v5.21.0](https://github.com/laravel/telescope/compare/v5.20.0...v5.21.0) - 2026-07-20
+
+* Bump axios from 1.14.0 to 1.15.0 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/laravel/telescope/pull/1715
+* Bump follow-redirects from 1.15.11 to 1.16.0 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/laravel/telescope/pull/1716
+* Bump axios from 1.15.0 to 1.15.2 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/laravel/telescope/pull/1718
+* Pin GitHub Actions to commit SHAs and add Dependabot config by [@joetannenbaum](https://github.com/joetannenbaum) in https://github.com/laravel/telescope/pull/1720
+* Bump shivammathur/setup-php from 2.37.0 to 2.37.1 in the github-actions group by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/laravel/telescope/pull/1725
+* Bump axios from 1.15.2 to 1.16.0 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/laravel/telescope/pull/1727
+* GitHub Actions hardening by [@nunomaduro](https://github.com/nunomaduro) in https://github.com/laravel/telescope/pull/1730
+* Bump actions/checkout from 6.0.2 to 6.0.3 in the github-actions group by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/laravel/telescope/pull/1731
+* Pin pull requests and issues workflows to latest laravel/.github by [@nunomaduro](https://github.com/nunomaduro) in https://github.com/laravel/telescope/pull/1732
+* Add Dependabot cooldown of 5 days by [@nunomaduro](https://github.com/nunomaduro) in https://github.com/laravel/telescope/pull/1733
+* Enable Dependabot auto-merge by [@nunomaduro](https://github.com/nunomaduro) in https://github.com/laravel/telescope/pull/1734
+* Bump shivammathur/setup-php from 2.37.1 to 2.37.2 in the github-actions group by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/laravel/telescope/pull/1737
+* Bump form-data from 4.0.5 to 4.0.6 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/laravel/telescope/pull/1739
+* [5.x] Clear stale exception and failed tag when a job is marked processed by [@EhabAmawi](https://github.com/EhabAmawi) in https://github.com/laravel/telescope/pull/1741
+* Bump actions/checkout from 6.0.3 to 7.0.0 in the github-actions group by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/laravel/telescope/pull/1743
+* [5.x] Normalize dashboard JavaScript line endings by [@lazerg](https://github.com/lazerg) in https://github.com/laravel/telescope/pull/1744
+* [5.x] Order deletes when pruning and clearing to prevent deadlocks by [@lazerg](https://github.com/lazerg) in https://github.com/laravel/telescope/pull/1745
+* Bump axios from 1.16.0 to 1.18.0 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/laravel/telescope/pull/1746
+
+## [v5.20.0](https://github.com/laravel/telescope/compare/v5.19.0...v5.20.0) - 2026-04-06
+
+* Bump picomatch from 2.3.1 to 2.3.2 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/laravel/telescope/pull/1704
+* Add `.npmrc` file by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/telescope/pull/1707
+* [5.x] Fix npm audit vulnerabilities (lodash, axios, rollup) by [@JoshSalway](https://github.com/JoshSalway) in https://github.com/laravel/telescope/pull/1710
+
+## [v5.19.0](https://github.com/laravel/telescope/compare/v5.18.0...v5.19.0) - 2026-03-24
+
+* Update Symfony console and var-dumper versions to support v8 by [@HichemTab-tech](https://github.com/HichemTab-tech) in https://github.com/laravel/telescope/pull/1699
+* Fix: Hardcoded config in Service Provider by [@webard](https://github.com/webard) in https://github.com/laravel/telescope/pull/1702
+* [5.x] Fix workflow YAML syntax and Laravel 13 CSRF test failures by [@JoshSalway](https://github.com/JoshSalway) in https://github.com/laravel/telescope/pull/1703
+
+## [v5.18.0](https://github.com/laravel/telescope/compare/5.18.0...v5.18.0) - 2026-03-05
+
+* Reduce risks of `localStorage` collision by [@meduzen](https://github.com/meduzen) in https://github.com/laravel/telescope/pull/1687
+* Bump immutable from 5.1.2 to 5.1.5 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/laravel/telescope/pull/1689
+
+## [5.18.0](https://github.com/laravel/telescope/compare/v5.17.0...5.18.0) - 2026-02-20
+
+* Use cascadeOnDelete() to fix PHPStan error in migration by [@monteiro](https://github.com/monteiro) in https://github.com/laravel/telescope/pull/1682
+* [5.x] Supports restricting private tunnel requests for `local` environment by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/telescope/pull/1674
+* Add missing limit(-1) to QueueController batch query by [@EhabAmawi](https://github.com/EhabAmawi) in https://github.com/laravel/telescope/pull/1684
+* Laravel 13.x Compatibility by [@laravel-shift](https://github.com/laravel-shift) in https://github.com/laravel/telescope/pull/1686
+
+## [v5.17.0](https://github.com/laravel/telescope/compare/v5.16.1...v5.17.0) - 2026-01-30
+
+* Bump lodash from 4.17.21 to 4.17.23 by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/laravel/telescope/pull/1676
+* Update gate definition to type-hint User model by [@dipesh79](https://github.com/dipesh79) in https://github.com/laravel/telescope/pull/1677
+
+## [v5.16.1](https://github.com/laravel/telescope/compare/v5.16.0...v5.16.1) - 2025-12-30
+
+* fix: ignore track chrome devtools route by [@haminh7036](https://github.com/haminh7036) in https://github.com/laravel/telescope/pull/1669
+* Fix dumps screen missing sf-js-enabled css class name by [@haminh7036](https://github.com/haminh7036) in https://github.com/laravel/telescope/pull/1671
 
 ## [v5.16.0](https://github.com/laravel/telescope/compare/v5.15.1...v5.16.0) - 2025-12-09
 

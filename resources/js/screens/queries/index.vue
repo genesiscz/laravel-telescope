@@ -4,14 +4,16 @@ export default {}
 
 <template>
     <index-screen title="Queries" resource="queries">
-        <tr slot="table-header">
-            <th scope="col">Query</th>
-            <th scope="col" class="text-right">Duration</th>
-            <th scope="col">Happened</th>
-            <th scope="col"></th>
-        </tr>
+        <template #table-header>
+            <tr>
+                <th scope="col">Query</th>
+                <th scope="col" class="text-right">Duration</th>
+                <th scope="col">Happened</th>
+                <th scope="col"></th>
+            </tr>
+        </template>
 
-        <template slot="row" slot-scope="slotProps">
+        <template #row="slotProps">
             <td style="font-size: 0.85em; word-break: break-all;">
                 <code>{{ slotProps.entry.content.sql }}</code>
             </td>

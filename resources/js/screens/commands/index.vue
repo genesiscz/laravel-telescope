@@ -4,14 +4,16 @@ export default {}
 
 <template>
     <index-screen title="Commands" resource="commands">
-        <tr slot="table-header">
-            <th scope="col">Command</th>
-            <th scope="col" class="table-fit">Exit Code</th>
-            <th scope="col">Happened</th>
-            <th scope="col"></th>
-        </tr>
+        <template #table-header>
+            <tr>
+                <th scope="col">Command</th>
+                <th scope="col" class="table-fit">Exit Code</th>
+                <th scope="col">Happened</th>
+                <th scope="col"></th>
+            </tr>
+        </template>
 
-        <template slot="row" slot-scope="slotProps">
+        <template #row="slotProps">
             <td style="font-size: 0.85em; word-break: break-all;">
                 <code>{{ slotProps.entry.content.command }}</code>
             </td>

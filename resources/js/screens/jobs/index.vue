@@ -10,14 +10,16 @@ export default {
 
 <template>
     <index-screen title="Jobs" resource="jobs" show-all-family="true">
-        <tr slot="table-header">
-            <th scope="col">Job</th>
-            <th scope="col">Status</th>
-            <th scope="col">Happened</th>
-            <th scope="col"></th>
-        </tr>
+        <template #table-header>
+            <tr>
+                <th scope="col">Job</th>
+                <th scope="col">Status</th>
+                <th scope="col">Happened</th>
+                <th scope="col"></th>
+            </tr>
+        </template>
 
-        <template slot="row" slot-scope="slotProps">
+        <template #row="slotProps">
             <td style="font-size: 0.85em; word-break: break-all;">
                 <span>{{ slotProps.entry.content.name }}</span
                 ><br />

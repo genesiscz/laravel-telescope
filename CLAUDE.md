@@ -18,8 +18,15 @@ Laravel Telescope is a debug assistant for the Laravel framework. It provides in
 ./vendor/bin/phpunit tests/Watchers/QueryWatcherTest.php
 
 # Run a specific test method
-./vendor/bin/phpunit --filter testQueryIsRecorded
+./vendor/bin/phpunit --filter test_query_watcher_registers_database_queries
+
+# Run the JavaScript tests (Vitest, files named *.test.js next to the source)
+npm ci
+npm test
 ```
+
+- `RedisWatcherTest` needs a Redis server on `127.0.0.1:6379` when the phpredis extension is loaded.
+- `test_query_watcher_can_tag_slow_queries` expects a query of 0.2 ms or more. It can fail on a fast machine.
 
 ### Static Analysis
 
@@ -27,10 +34,21 @@ Laravel Telescope is a debug assistant for the Laravel framework. It provides in
 ./vendor/bin/phpstan analyze
 ```
 
+### Frontend Build
+
+```bash
+npm ci
+env -u NODE_ENV npm run build
+```
+
+- The frontend is Vue 3, Vue Router 4 and Vite. The sources are in `resources/js` and `resources/sass`.
+- `dist/` is committed, and Telescope serves the dashboard from it. Rebuild it after every frontend change, and never merge it by hand.
+- Unset `NODE_ENV` for the build. With `NODE_ENV=development`, Vite bundles the development build of Vue.
+
 ### Development Server
 
 ```bash
-# Build assets and run migrations
+# Create the SQLite database, publish the config and run migrations (does not build the frontend)
 composer build
 
 # Serve the application (includes build)
